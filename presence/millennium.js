@@ -1,5 +1,10 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import RPC from "discord-rpc";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(here, "../.env") });
 
 const clientId = process.env.MILLENNIUM_RPC_CLIENT_ID || process.env.CLIENT_ID;
 const inviteUrl = process.env.MILLENNIUM_INVITE_URL || "https://discord.gg/CdEFB6ygTj";
