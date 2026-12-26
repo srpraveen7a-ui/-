@@ -13,6 +13,7 @@ import {
     getQueuePageSize,
 } from './musicEmbeds.js';
 import { refreshPlayerMessage } from './playerHandler.js';
+import { searchAcrossNodes, moveIdlePlayer } from './nodeSearch.js';
 
 const YOUTUBE_URL_PATTERN = /(?:youtube\.com|youtu\.be)/i;
 const PLAYER_CONNECT_TIMEOUT_MS = 12_000;
@@ -124,7 +125,7 @@ export function assertCanControl(member, player) {
     }
 }
 
-export async function ensurePlayer(client, interaction) {
+export async function ensurePlayer(client, interaction, node) {
     assertRiffyAvailable(client);
     assertLavalinkNodeAvailable(client);
     assertInVoice(interaction.member);
@@ -134,13 +135,18 @@ export async function ensurePlayer(client, interaction) {
     let player = getPlayer(client, guildId);
 
     if (!player) {
-        player = client.riffy.createConnection({
+        const options = {
             guildId,
             voiceChannel: interaction.member.voice.channel.id,
             textChannel: interaction.channel.id,
             deaf: true,
-        });
+        };
+        player = node
+            ? client.riffy.createPlayer(node, options)
+            : client.riffy.createConnection(options);
         guildData.playerChannelId = interaction.channel.id;
+    } else if (node) {
+        await moveIdlePlayer(player, node);
     }
 
     player.setVolume(guildData.volume);
@@ -204,12 +210,22 @@ export async function playQuery(client, interaction, query) {
         );
     }
 
-    const { player, guildData } = await ensurePlayer(client, interaction);
+    assertRiffyAvailable(client);
+    assertLavalinkNodeAvailable(client);
+    assertInVoice(interaction.member);
 
-    const result = await client.riffy.resolve({
-        query,
-        requester: interaction.user,
-    });
+    // Search first, so the player is created on a node that is actually answering.
+    const found = await searchAcrossNodes(client.riffy, query, interaction.user);
+    if (!found) {
+        throw new TitanBotError(
+            'No results',
+            ErrorTypes.USER_INPUT,
+            'No music server returned a result. Try another song name, or try again shortly.',
+        );
+    }
+
+    const { result } = found;
+    const { player, guildData } = await ensurePlayer(client, interaction, found.node);
 
     const { loadType, tracks, playlistInfo } = result;
 
