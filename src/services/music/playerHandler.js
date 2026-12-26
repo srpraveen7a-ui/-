@@ -1,6 +1,6 @@
 // Player event handlers for Riffy. Adapted from Musicify playerHandler (Apache-2.0).
 
-import { logger } from '../../utils/logger.js';
+import { logger, startupLog } from '../../utils/logger.js';
 import { getGuildMusicData, clearUpdateInterval } from './playerStore.js';
 import {
     buildNowPlayingEmbed,
@@ -99,7 +99,7 @@ export function setupPlayerHandler(client) {
             return;
         }
         markNodeConnected(node.name);
-        logger.info(`Lavalink node "${node.name}" connected.`);
+        startupLog(`Lavalink node "${node.name}" connected.`);
     });
 
     client.riffy.on('nodeReconnect', () => {
