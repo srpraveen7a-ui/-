@@ -10,22 +10,13 @@ export const botConfig = {
   // - "dnd"       = red do-not-disturb
   // - "invisible" = appears offline
   presence: {
-    // Current online state shown on Discord.
-    status: "dnd",
-
-    // Activity lines shown under the bot name.
-    // `type` number mapping from Discord:
-    // 0 = Playing
-    // 1 = Streaming
-    // 2 = Listening
-    // 3 = Watching
-    // 4 = Custom
-    // 5 = Competing
+    // Discord bot presence can show an activity, but not full Rich Presence assets or join buttons.
+    status: "online",
     activities: [
       {
-        name: "Custom Status", // required by Discord API, not shown in the client
-        state: "˚.⋆꒰১.𝔤𝔤/𝔪𝔦𝔩𝔩𝔢𝔫𝔫𝔦𝔲𝔪໒꒱⋆.˚",     // this is what people actually see
-        type: 4,               // Custom
+        name: "Millennium",
+        type: 0, // Playing
+        state: "ᛋᛋ CHILL & GAMING",
       },
     ],
   },
