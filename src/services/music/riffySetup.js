@@ -32,6 +32,10 @@ export function initializeMusic(client) {
         },
         defaultSearchPlatform: lavalinkConfig.defaultSearchPlatform,
         restVersion: lavalinkConfig.restVersion,
+        // Riffy drops a node for good after 3 failed attempts by default, and public
+        // nodes drop often. Keep retrying, slowly enough to avoid their rate limits.
+        reconnectTries: Infinity,
+        reconnectTimeout: 30_000,
         bypassChecks: {
             nodeFetchInfo: true,
         },
