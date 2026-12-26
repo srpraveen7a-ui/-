@@ -16,7 +16,7 @@ export const botConfig = {
       {
         name: "Millennium",
         type: 0, // Playing
-        state: "ᛋᛋ CHILL & GAMING",
+        state: ">ᴗ< Cʜɪʟʟ & Gᴀᴍɪɴɢ",
       },
     ],
   },
